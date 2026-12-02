@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt Genie · The AI Coloring Book Blueprint</title>
+  <meta name="description" content="Answer a few questions and get a ready-to-paste ChatGPT prompt for every step of making your coloring book.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="genie.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#/" aria-label="Prompt Genie home">
+        <span class="brand-mark" aria-hidden="true">✨</span>
+        <span class="brand-text"><strong>Prompt Genie</strong><small>The AI Coloring Book Blueprint</small></span>
+      </a>
+      <button type="button" class="btn book-btn" data-open-book>
+        <span aria-hidden="true">📖</span> My Book <span class="book-count" hidden></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app" class="wrap" tabindex="-1"></main>
+
+  <footer class="foot wrap">
+    <p>Prompt Genie writes prompts. The creating happens in ChatGPT. Always review what ChatGPT gives you, and check current KDP requirements before publishing.</p>
+  </footer>
+
+  <dialog id="mybook" aria-labelledby="mybook-h">
+    <form method="dialog">
+      <header class="dlg-head">
+        <div>
+          <h2 id="mybook-h">📖 My Book</h2>
+          <p>Save your book basics once and Prompt Genie fills them in for you in every tool. They're stored only in this browser.</p>
+        </div>
+        <button type="button" class="btn icon" data-close aria-label="Close">✕</button>
+      </header>
+      <div class="book-fields"></div>
+      <footer class="dlg-foot">
+        <button type="button" class="btn link danger" data-clear>Clear everything</button>
+        <button type="submit" class="btn primary">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="tools.js"></script>
+  <script src="genie.js"></script>
+</body>
+</html>
