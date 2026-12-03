@@ -4,39 +4,45 @@
  */
 (function () {
   // The five art styles in the dropdown.
-  //   desc: what the student sees under the dropdown
-  //   look: how the style is described to ChatGPT
-  //   lines: the line-weight instruction
+  //   desc:   what the student sees under the dropdown
+  //   art:    the art direction ChatGPT gets (written like a creative brief)
+  //   lines:  the line-work instruction
+  //   layout: the composition note specific to this style
   const STYLES = [
     {
       name: 'Bold & Easy',
       desc: 'Thick outlines, big simple shapes, little detail. Relaxing and great for all ages.',
-      look: 'bold and easy: large, simple shapes with minimal small details and plenty of open space to color',
-      lines: 'Very thick, even black outlines',
+      art: 'Clean, confident, chunky line work in the spirit of modern bold-and-easy coloring books. Objects are simplified to their most recognizable silhouettes, shapes are large and friendly, and the page feels calm and uncluttered. It should be relaxing to color with markers and easy for any age or skill level.',
+      lines: 'Very thick, uniform outlines, like a broad marker, with no thin, sketchy, or broken strokes.',
+      layout: 'Keep the number of elements low and every colorable area generous. Nothing smaller than a fingertip.',
     },
     {
       name: 'Cute & Cozy',
       desc: 'Chubby, rounded characters with happy faces in cozy little settings.',
-      look: 'cute and cozy (kawaii-inspired): chubby, rounded characters with happy expressions, cozy settings, and simple backgrounds',
-      lines: 'Medium-thick, smooth black outlines',
+      art: 'Charming, kawaii-inspired illustration: soft rounded forms, chubby proportions, and small happy faces where they fit (even on objects). The scenes feel warm, cozy, and heartwarming, like a sticker-book world you want to step into.',
+      lines: 'Smooth, medium-thick outlines with rounded corners and no harsh angles.',
+      layout: 'Center an adorable main subject and surround it with a few small cozy accents (little props, plants, hearts, or stars), leaving plenty of room to color.',
     },
     {
       name: 'Mandala & Patterns',
       desc: 'Detailed, repeating patterns and decorative designs. Popular with adults.',
-      look: 'mandala and pattern: symmetrical, decorative designs filled with repeating ornamental patterns and many small areas to color',
-      lines: 'Thin to medium, crisp black lines',
+      art: "Ornamental, meditative design. The theme's subjects are built into symmetrical or radiating compositions and filled with intricate repeating motifs such as florals, paisleys, geometric bands, and scallops. Rich and absorbing for adult colorers who love detail.",
+      lines: 'Fine to medium crisp lines, perfectly even, with precise and consistent repetition.',
+      layout: 'Organize the design around a strong center or clear symmetry. Let the pattern density build toward the focal point, with many small, fully enclosed areas to color.',
     },
     {
       name: 'Detailed Scenes',
       desc: 'Full, intricate scenes with lots to discover. Best for experienced colorers.',
-      look: 'detailed scenes: intricate, full-page scenes rich with objects, textures, and background detail, all drawn as line art',
-      lines: 'Thin, clean black lines',
+      art: 'Immersive, richly detailed illustration: full-page scenes with real depth, layered foreground, middle ground, and background, and plenty of objects, textures, and little story details to discover, all drawn in line. Made for experienced colorers who want hours of absorption.',
+      lines: 'Fine, clean lines, with a slightly heavier outline on the main subjects so the page stays readable.',
+      layout: 'Use the full page with a clear sense of depth. Vary the size of the colorable areas from large to small so the eye can rest.',
     },
     {
       name: 'Cartoon & Whimsical',
       desc: 'Playful, expressive cartoon drawings with a fun storybook feel.',
-      look: 'cartoon and whimsical: playful, expressive cartoon drawings with exaggerated shapes and a fun storybook feel',
-      lines: 'Medium, confident black outlines',
+      art: 'Playful storybook cartoon illustration: expressive, slightly exaggerated shapes, lively poses, and a sense of humor and movement. Fun and imaginative, like a page torn from a favorite picture book.',
+      lines: 'Medium, confident outlines with lively, slightly varied weight.',
+      layout: 'Give the scene energy: a dynamic main subject, a hint of a story, and medium-sized areas that are fun to color.',
     },
   ];
 
@@ -59,61 +65,97 @@
     if (saved.mode) modeInputs.forEach((r) => (r.checked = r.value === saved.mode));
   } catch (e) { /* storage unavailable */ }
 
-  // Rules every coloring page follows.
-  const pageRules = (s) => [
-    '- A single coloring page: one design per image',
-    '- Black-and-white line art: black outlines on a pure white background',
-    `- ${s.lines}`,
-    '- No shading, gray tones, color, or solid black areas',
-    '- No text, borders, frames, signatures, or watermarks',
-    '- Portrait orientation for an 8.5 × 11 inch page, with the whole design inside the page and nothing cut off',
-    "- Original artwork: no copyrighted characters, logos, brands, or copies of other artists' work",
+  // Shared sections of the brief.
+  const artDirection = (s) => [`ART DIRECTION: ${s.name.toUpperCase()}`, s.art, `Line work: ${s.lines}`];
+  const composition = (s) => [
+    'COMPOSITION',
+    '- One clear focal point, so the eye knows exactly where to start.',
+    '- Fill the page with confidence: balanced shapes, breathing room near the edges, and nothing important cropped.',
+    `- ${s.layout}`,
+    '- Background details should set the scene and support the subject, never crowd it.',
   ];
+  const printRules = [
+    'PRINT-READY LINE ART',
+    '- Pure black line art on a clean white background, composed for an 8.5 × 11 inch portrait page.',
+    '- Every shape fully closed, so it can be colored cleanly.',
+    '- No shading, hatching, gray tones, color, or filled black areas. Suggest texture with line only.',
+    '- No text, borders, frames, signatures, or watermarks.',
+    "- Entirely original: no copyrighted characters, logos, brands, or imitation of a specific artist's work.",
+  ];
+  const themeNote = 'Lean into what makes this theme instantly recognizable: its signature objects, shapes, patterns, textures, and atmosphere. Every page should feel unmistakably on-theme.';
 
   function testPrompt(t, s, sc) {
     return [
-      "I'm planning a coloring book and I want to test the art style on one page before making the whole book.",
+      "You are an experienced coloring book illustrator. I'm developing a new coloring book, and before producing the full collection I want to test the art direction on a single page.",
       '',
-      'THE BOOK',
-      `- Theme: ${t}`,
-      `- Art style: ${s.look}`,
+      'THE PROJECT',
+      `A coloring book themed around ${t}. ${themeNote}`,
       '',
+      'THE TEST PAGE',
       sc
-        ? `Please create ONE test coloring page showing: ${sc}`
-        : 'Please create ONE test coloring page showing a typical scene from this theme.',
+        ? `Show: ${sc}. Interpret it with care and give it the theme's most characteristic details.`
+        : 'Choose one scene that captures the heart of this theme: a strong, representative example of what the whole book will feel like.',
       '',
-      'THE PAGE MUST BE',
-      ...pageRules(s),
+      ...artDirection(s),
       '',
-      "After the image, stop. In one or two sentences, tell me how you applied the style, then wait for my feedback. Don't create any other pages.",
+      ...composition(s),
+      '',
+      ...printRules,
+      '',
+      'AFTER THE IMAGE',
+      "Stop. Don't create anything else. Then give me a few short bullet points:",
+      '1. How you interpreted the art direction.',
+      '2. Anything you would adjust to make the page even better for coloring.',
+      'Then wait for my feedback.',
     ].join('\n');
   }
 
   function bookPrompt(t, n, s) {
-    const one = n === 1;
+    if (n === 1) {
+      return [
+        "You are an experienced coloring book illustrator, and I'd like you to create a coloring page for me.",
+        '',
+        'THE PROJECT',
+        `A coloring page themed around ${t}. ${themeNote}`,
+        '',
+        ...artDirection(s),
+        '',
+        ...composition(s),
+        '',
+        ...printRules,
+        '',
+        'Create the page now, then stop. If I give feedback, revise the page and stop again.',
+      ].join('\n');
+    }
     return [
-      `I'm making a coloring book and I need your help creating the ${one ? 'page' : 'pages'}.`,
+      `You are an experienced coloring book illustrator and art director. Together we're creating a complete ${n}-page coloring book, and I'd like you to guide it from plan to finished pages.`,
       '',
-      'THE BOOK',
-      `- Theme: ${t}`,
-      `- Number of designs: ${n}`,
-      `- Art style: ${s.look}`,
+      'THE PROJECT',
+      `A ${n}-page coloring book themed around ${t}. ${themeNote}`,
       '',
-      'EVERY PAGE MUST BE',
-      ...pageRules(s),
-      one ? null : '- The same art style on every page, so the book looks consistent',
-      one ? null : '- If we tested a page earlier in this chat and I approved it, match that style exactly',
+      ...artDirection(s),
       '',
-      "HOW WE'LL WORK",
-      ...(one
-        ? ['1. Create the page now.', '2. Then stop. If I give feedback, fix the page and stop again.']
-        : [
-            `1. First, list ${n} unique page ideas that fit the theme, numbered. Make each one clearly different. Don't create any images yet.`,
-            '2. Wait for me to approve the list or ask for changes.',
-            '3. Then create page 1 only, and stop.',
-            '4. Only create the next page when I reply "next". If I give feedback instead, fix that page and stop again.',
-          ]),
-    ].filter((x) => x !== null).join('\n');
+      ...composition(s),
+      '',
+      ...printRules,
+      '',
+      'CONSISTENCY',
+      '- Every page should look like it came from the same illustrator on the same day: the same line weight, level of detail, and way of drawing recurring things.',
+      '- If we tested a page earlier in this chat and I approved it, treat it as the style reference for the whole book.',
+      '',
+      'STEP 1: PLAN THE BOOK (no images yet)',
+      `Plan ${n} page ideas that make a varied, well-paced collection:`,
+      '- Mix wide scenes, close-up subjects, and single-object or pattern-focused pages.',
+      '- Explore different settings, moments, and corners of the theme.',
+      '- No two pages should share the same main subject and composition.',
+      `- Group the pages into 3–5 sections and number them 1–${n}, each with a short title and a one-line description.`,
+      'Finish with a 3-line style guide you will follow for every page, then wait for me to approve the plan or ask for changes.',
+      '',
+      'STEP 2: CREATE THE PAGES (after I approve)',
+      '- Create page 1 only, then stop.',
+      '- Only create the next page when I reply "next". If I give feedback instead, revise that page and stop again.',
+      `- Never skip, combine, or batch pages. In your reply (never on the image), label each one "Page X of ${n}: [title]".`,
+    ].join('\n');
   }
 
   let current = '';
