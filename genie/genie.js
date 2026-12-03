@@ -328,8 +328,16 @@
     Object.keys(answers).forEach((k) => delete answers[k]); // let forms pick up the new basics
     closeBook(); route();
   });
-  dlg.querySelector('[data-clear]').addEventListener('click', () => {
-    if (!confirm('Clear everything saved in My Book? This only affects this browser.')) return;
+  const clearBtn = dlg.querySelector('[data-clear]');
+  let clearArmed = null;
+  clearBtn.addEventListener('click', () => {
+    // Two-step confirm (no browser pop-ups): first click arms, second click clears.
+    if (!clearArmed) {
+      clearBtn.textContent = 'Click again to clear';
+      clearArmed = setTimeout(() => { clearArmed = null; clearBtn.textContent = 'Clear everything'; }, 3000);
+      return;
+    }
+    clearTimeout(clearArmed); clearArmed = null; clearBtn.textContent = 'Clear everything';
     mem = {}; store.del(MEM_KEY); updateBookBadge();
     Object.keys(answers).forEach((k) => delete answers[k]);
     closeBook(); route();
