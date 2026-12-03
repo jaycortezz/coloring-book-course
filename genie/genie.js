@@ -10,7 +10,7 @@
     { name: 'Bold & Easy', desc: 'Thick outlines, big simple shapes, little detail. Relaxing and great for all ages.',
       tags: 'thick bold black outlines, large simple shapes, minimal detail' },
     { name: 'Cute & Cozy', desc: 'Chubby, rounded characters with happy faces in cozy little settings.',
-      tags: 'smooth rounded black outlines, cute kawaii style, chubby characters with happy faces' },
+      tags: 'smooth rounded black outlines, cute and cozy style, chubby original characters with happy faces' },
     { name: 'Mandala & Patterns', desc: 'Detailed, repeating patterns and decorative designs. Popular with adults.',
       tags: 'fine crisp black lines, symmetrical design filled with intricate repeating patterns' },
     { name: 'Detailed Scenes', desc: 'Full, intricate scenes with lots to discover. Best for experienced colorers.',
@@ -39,9 +39,12 @@
     if (saved.mode) modeInputs.forEach((r) => (r.checked = r.value === saved.mode));
   } catch (e) { /* storage unavailable */ }
 
+  // Added to every image prompt so trends and aesthetics (e.g., "Y2K kitty") never turn into famous characters or brands.
+  const ORIGINAL = 'Interpret any named aesthetic or trend as general visual inspiration only. Create original characters and designs, with no recognizable copyrighted characters, logos, brand marks, or trademarked designs.';
+
   // The fixed part of every image prompt, in the course's format.
   const tail = (s, avoid) =>
-    `Coloring book page, portrait orientation, ${s.tags}, pure black and white, no shading or gray, white background, no text or border.` +
+    `Coloring book page, portrait orientation, ${s.tags}, pure black and white, no shading or gray, white background, no text or border. ${ORIGINAL}` +
     (avoid ? ` Do not include ${avoid}.` : '');
 
   const sentence = (x) => { x = x.replace(/[.\s]+$/, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
@@ -56,7 +59,7 @@
     return [
       `Create a ${n}-page coloring book about ${t} in a ${s.name} style.`,
       '',
-      `First, write ${n} numbered image prompts, one for each page. Make every scene different, with a clear main subject and 3 to 5 specific objects that fit the theme. Keep everything original, with no brand names or characters. Write each prompt in exactly this format:`,
+      `First, write ${n} numbered image prompts, one for each page. Make every scene different, with a clear main subject and 3 to 5 specific objects that fit the theme. Write each prompt in exactly this format:`,
       '',
       `[Scene description]. ${tail(s, avoid)}`,
       '',
