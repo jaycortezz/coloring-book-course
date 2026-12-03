@@ -11,7 +11,7 @@ Course website for **The AI Coloring Book Blueprint**, hosted on GitHub Pages.
 
 ## Prompt Genie
 
-A single page that helps students say what they don't know how to say. They choose "Try a test page" or "Make the whole book", fill in their theme and art style (plus an optional test scene or the number of designs, and things to leave out). The Genie writes image prompts in the course format: "[Scene]. Coloring book page, portrait orientation, [style], pure black and white… Do not include […]."
+A single page that helps students say what they don't know how to say. They choose "Single page" or "Make the whole book", fill in their theme and art style (plus an optional scene or the number of designs, and things to leave out). The Genie writes image prompts in the course format: "[Scene]. Coloring book page, portrait orientation, [style], pure black and white… Do not include […]."
 
 - `genie/genie.js`: the five art styles (`STYLES`) and the prompt wording (`tail`, `testPrompt`, `bookPrompt`). Edit here to change what the prompt says.
 - `genie/genie.css`: styles.
