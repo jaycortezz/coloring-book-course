@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The AI Coloring Book Blueprint</title>
+  <meta name="description" content="The AI Coloring Book Blueprint: create and self-publish your own coloring book with ChatGPT and Amazon KDP.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#3e2718">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/magazine.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖍️</text></svg>">
+</head>
+<body>
+  <div class="desk" id="desk" data-state="locked">
+    <svg class="props" aria-hidden="true" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <g id="pencil">
+          <rect x="0" y="-9" width="330" height="18" rx="2" />
+          <rect x="0" y="-9" width="330" height="6" fill="rgba(255,255,255,.25)" />
+          <rect x="300" y="-10" width="34" height="20" fill="#c9c2b4" />
+          <rect x="300" y="-10" width="34" height="20" fill="url(#ferrule)" opacity=".5" />
+          <rect x="334" y="-9" width="24" height="18" rx="5" fill="#f2a7a0" />
+          <path d="M0 -9 L-46 0 L0 9 Z" fill="#f1d7b0" />
+          <path d="M-30 -3.2 L-46 0 L-30 3.2 Z" />
+        </g>
+        <linearGradient id="ferrule" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#777"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      </defs>
+      <g class="pencils">
+        <use href="#pencil" fill="#e2603b" transform="translate(120 820) rotate(-18)" />
+        <use href="#pencil" fill="#16917f" transform="translate(170 900) rotate(-8)" />
+        <use href="#pencil" fill="#7a5bd6" transform="translate(1290 150) rotate(162)" />
+      </g>
+    </svg>
+
+    <header class="topbar" id="topbar">
+      <span class="topbar-title">The AI Coloring Book <b>Blueprint</b></span>
+      <nav class="topbar-nav">
+        <button type="button" class="tb-btn" data-goto="contents">Contents</button>
+        <button type="button" class="tb-btn genie-btn" data-genie>✨ Prompt Genie</button>
+      </nav>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="tilt" id="tilt">
+        <div class="book" id="book"></div>
+      </div>
+      <div class="controls" id="controls">
+        <button type="button" class="turn prev" id="prev" aria-label="Previous page">← <span>Previous page</span></button>
+        <span class="indicator" id="indicator" aria-live="polite"></span>
+        <button type="button" class="turn next" id="next" aria-label="Next page"><span>Next page</span> →</button>
+      </div>
+    </main>
+
+    <form class="gate" id="gate" autocomplete="on" novalidate>
+      <p class="gate-hand">Your copy is waiting…</p>
+      <div class="gate-pw" id="gate-pw">
+        <label for="pw">Course password</label>
+        <input id="pw" name="password" type="password" autocomplete="current-password" required>
+        <label class="remember"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
+      </div>
+      <p class="gate-welcome" id="gate-welcome" hidden>Welcome back! Your magazine is right where you left it.</p>
+      <button type="submit" class="gate-btn" id="gate-btn">Open the magazine</button>
+      <p class="gate-err" id="gate-err" role="alert"></p>
+      <button type="button" class="gate-forget" id="gate-forget" hidden>Not you? Sign out</button>
+    </form>
+
+    <div class="resume" id="resume" hidden>
+      <span id="resume-text">Pick up where you left off?</span>
+      <button type="button" id="resume-go">Go →</button>
+      <button type="button" class="resume-x" id="resume-x" aria-label="Dismiss">✕</button>
+    </div>
+  </div>
+
+  <div class="genie-overlay" id="genie" hidden role="dialog" aria-modal="true" aria-label="Prompt Genie">
+    <div class="genie-sheet">
+      <button type="button" class="genie-close" id="genie-close" aria-label="Close Prompt Genie">✕ Close</button>
+      <div id="genie-host"></div>
+    </div>
+  </div>
+
+  <!-- The cover is public. Everything inside the magazine is encrypted in assets/payload.js. -->
+  <template id="cover-tpl">
+    <section class="page p-cover" data-id="cover">
+      <div class="cover-top"><span>Issue No. 01</span><span>The Complete Course</span></div>
+      <h1 class="masthead"><span class="mh-the">The AI</span><span class="mh-main">Coloring Book</span><span class="mh-blue">Blueprint</span></h1>
+      <svg class="cover-art" viewBox="0 0 400 400" role="img" aria-label="Line-art flowers, partly colored in, with a colored pencil"></svg>
+      <ul class="coverlines">
+        <li class="cl-1"><b>Idea to Amazon</b> in six modules</li>
+        <li class="cl-2"><b>No drawing</b> skills needed</li>
+        <li class="cl-3">Inside: <b>Meet the Prompt Genie ✨</b></li>
+      </ul>
+      <div class="barcode" aria-hidden="true"></div>
+    </section>
+  </template>
+
+  <script src="assets/payload.js"></script>
+  <script src="assets/magazine.js"></script>
+</body>
+</html>
