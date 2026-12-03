@@ -11,9 +11,9 @@ Course website for **The AI Coloring Book Blueprint**, hosted on GitHub Pages.
 
 ## Prompt Genie
 
-A single page that helps students say what they don't know how to say. They fill in three things (theme, number of designs, art style), and the Genie writes a complete ChatGPT prompt with all the coloring-page rules and the one-page-at-a-time workflow built in.
+A single page that helps students say what they don't know how to say. They choose "Try a test page" or "Make the whole book", fill in their theme and art style (plus an optional test scene or the number of designs), and the Genie writes a complete ChatGPT prompt with all the coloring-page rules and the one-page-at-a-time workflow built in.
 
-- `genie/genie.js`: the five art styles (`STYLES`) and the prompt wording (`buildPrompt`). Edit here to change what the prompt says.
+- `genie/genie.js`: the five art styles (`STYLES`) and the prompt wording (`testPrompt`, `bookPrompt`). Edit here to change what the prompt says.
 - `genie/genie.css`: styles.
 
 Plain HTML/CSS/JS with no build step, no backend and no AI calls. To preview, open `genie/index.html` in a browser.

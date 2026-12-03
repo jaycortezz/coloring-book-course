@@ -1,6 +1,6 @@
 /*
- * Prompt Genie: turns three answers into a ready-to-paste ChatGPT prompt.
- * To change the art styles or the prompt wording, edit STYLES and buildPrompt() below.
+ * Prompt Genie: turns a few answers into a ready-to-paste ChatGPT prompt (a test page or the whole book).
+ * To change the art styles or the prompt wording, edit STYLES, testPrompt() and bookPrompt() below.
  */
 (function () {
   // The five art styles in the dropdown.
@@ -41,21 +41,55 @@
   ];
 
   const $ = (id) => document.getElementById(id);
-  const theme = $('theme'), count = $('count'), style = $('style');
+  const theme = $('theme'), count = $('count'), style = $('style'), scene = $('scene');
   const out = $('prompt'), copyBtn = $('copy'), status = $('status');
+  const modeInputs = [...document.querySelectorAll('input[name="mode"]')];
+  const mode = () => (modeInputs.find((r) => r.checked) || modeInputs[0]).value;
 
   style.innerHTML = STYLES.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
 
   // Remember the student's last answers on this device (a convenience only).
-  const KEY = 'promptGenie.simple.v1';
+  const KEY = 'promptGenie.simple.v2';
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (saved.theme) theme.value = saved.theme;
     if (saved.count) count.value = saved.count;
+    if (saved.scene) scene.value = saved.scene;
     if (saved.style in STYLES) style.value = saved.style;
+    if (saved.mode) modeInputs.forEach((r) => (r.checked = r.value === saved.mode));
   } catch (e) { /* storage unavailable */ }
 
-  function buildPrompt(t, n, s) {
+  // Rules every coloring page follows.
+  const pageRules = (s) => [
+    '- A single coloring page: one design per image',
+    '- Black-and-white line art: black outlines on a pure white background',
+    `- ${s.lines}`,
+    '- No shading, gray tones, color, or solid black areas',
+    '- No text, borders, frames, signatures, or watermarks',
+    '- Portrait orientation for an 8.5 × 11 inch page, with the whole design inside the page and nothing cut off',
+    "- Original artwork: no copyrighted characters, logos, brands, or copies of other artists' work",
+  ];
+
+  function testPrompt(t, s, sc) {
+    return [
+      "I'm planning a coloring book and I want to test the art style on one page before making the whole book.",
+      '',
+      'THE BOOK',
+      `- Theme: ${t}`,
+      `- Art style: ${s.look}`,
+      '',
+      sc
+        ? `Please create ONE test coloring page showing: ${sc}`
+        : 'Please create ONE test coloring page showing a typical scene from this theme.',
+      '',
+      'THE PAGE MUST BE',
+      ...pageRules(s),
+      '',
+      "After the image, stop. In one or two sentences, tell me how you applied the style, then wait for my feedback. Don't create any other pages.",
+    ].join('\n');
+  }
+
+  function bookPrompt(t, n, s) {
     const one = n === 1;
     return [
       `I'm making a coloring book and I need your help creating the ${one ? 'page' : 'pages'}.`,
@@ -66,21 +100,13 @@
       `- Art style: ${s.look}`,
       '',
       'EVERY PAGE MUST BE',
-      '- A single coloring page: one design per image',
-      '- Black-and-white line art: black outlines on a pure white background',
-      `- ${s.lines}`,
-      '- No shading, gray tones, color, or solid black areas',
-      '- No text, borders, frames, signatures, or watermarks',
-      '- Portrait orientation for an 8.5 × 11 inch page, with the whole design inside the page and nothing cut off',
+      ...pageRules(s),
       one ? null : '- The same art style on every page, so the book looks consistent',
-      "- Original artwork: no copyrighted characters, logos, brands, or copies of other artists' work",
+      one ? null : '- If we tested a page earlier in this chat and I approved it, match that style exactly',
       '',
-      'HOW WE\'LL WORK',
+      "HOW WE'LL WORK",
       ...(one
-        ? [
-            '1. Create the page now.',
-            "2. Then stop. If I give feedback, fix the page and stop again.",
-          ]
+        ? ['1. Create the page now.', '2. Then stop. If I give feedback, fix the page and stop again.']
         : [
             `1. First, list ${n} unique page ideas that fit the theme, numbered. Make each one clearly different. Don't create any images yet.`,
             '2. Wait for me to approve the list or ask for changes.',
@@ -92,20 +118,27 @@
 
   let current = '';
   function update() {
+    const m = mode();
+    document.querySelectorAll('[data-for]').forEach((el) => { el.hidden = el.dataset.for !== m; });
     const s = STYLES[style.value] || STYLES[0];
     $('style-desc').textContent = s.desc;
     const t = theme.value.trim();
     const n = Math.min(Math.max(parseInt(count.value, 10) || 0, 0), 200);
-    try { localStorage.setItem(KEY, JSON.stringify({ theme: theme.value, count: count.value, style: style.value })); } catch (e) { /* ignore */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ mode: m, theme: theme.value, count: count.value, scene: scene.value, style: style.value }));
+    } catch (e) { /* ignore */ }
 
-    if (!t || !n) {
+    let msg = '';
+    if (!t) msg = "Type what your coloring book is about and your prompt will appear here.";
+    else if (m === 'book' && !n) msg = 'Enter how many designs you want.';
+    if (msg) {
       current = '';
       out.classList.add('is-empty');
-      out.textContent = !t ? 'Type your theme in step 1 and your prompt will appear here.' : 'Enter how many designs you want in step 2.';
+      out.textContent = msg;
       copyBtn.disabled = true;
       return;
     }
-    current = buildPrompt(t, n, s);
+    current = m === 'test' ? testPrompt(t, s, scene.value.trim()) : bookPrompt(t, n, s);
     out.classList.remove('is-empty');
     out.textContent = current;
     copyBtn.disabled = false;
@@ -125,7 +158,7 @@
       copyBtn.textContent = '✅ Copied!';
       copyBtn.classList.add('is-done');
       status.textContent = 'Copied! Now paste it into ChatGPT (Ctrl+V or ⌘V).';
-      setTimeout(() => { copyBtn.textContent = '📋 Copy Prompt'; copyBtn.classList.remove('is-done'); }, 2500);
+      setTimeout(() => { copyBtn.textContent = '📋 Copy Prompt'; copyBtn.classList.remove('is-done'); status.textContent = ''; }, 2500);
     } else {
       const r = document.createRange(); r.selectNodeContents(out);
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
@@ -133,8 +166,8 @@
     }
   }
 
-  [theme, count, style].forEach((el) => el.addEventListener('input', update));
-  style.addEventListener('change', update);
+  [theme, count, style, scene, ...modeInputs].forEach((el) => el.addEventListener('input', update));
+  [style, ...modeInputs].forEach((el) => el.addEventListener('change', update));
   $('genie').addEventListener('submit', (e) => e.preventDefault());
   copyBtn.addEventListener('click', copy);
   update();
