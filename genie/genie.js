@@ -124,5 +124,15 @@
   [style, ...modeInputs].forEach((el) => el.addEventListener('change', update));
   $('genie').addEventListener('submit', (e) => e.preventDefault());
   copyBtn.addEventListener('click', copy);
+
+  // Start over: clear every answer and the remembered copy on this device.
+  $('reset').addEventListener('click', () => {
+    theme.value = ''; scene.value = ''; avoid.value = ''; count.value = '30'; style.value = '0';
+    modeInputs.forEach((r) => (r.checked = r.value === 'test'));
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    status.textContent = '';
+    update();
+    theme.focus();
+  });
   update();
 })();
