@@ -86,15 +86,13 @@
 
   function testPrompt(t, s, sc) {
     return [
-      "You are an experienced coloring book illustrator. I'm developing a new coloring book, and before producing the full collection I want to test the art direction on a single page.",
+      `Create one test coloring page for a coloring book about ${t}, drawn in a ${s.name} style${sc ? `, showing ${sc}` : ''}. Work like an experienced coloring book illustrator. I want to check the art direction on this single page before making the full book.`,
       '',
-      'THE PROJECT',
-      `A coloring book themed around ${t}. ${themeNote}`,
-      '',
-      'THE TEST PAGE',
+      'THE THEME',
+      themeNote,
       sc
-        ? `Show: ${sc}. Interpret it with care and give it the theme's most characteristic details.`
-        : 'Choose one scene that captures the heart of this theme: a strong, representative example of what the whole book will feel like.',
+        ? "Interpret the scene with care and give it the theme's most characteristic details."
+        : 'Choose a scene that captures the heart of this theme: a strong, representative example of what the whole book will feel like.',
       '',
       ...artDirection(s),
       '',
@@ -113,10 +111,10 @@
   function bookPrompt(t, n, s) {
     if (n === 1) {
       return [
-        "You are an experienced coloring book illustrator, and I'd like you to create a coloring page for me.",
+        `Create a coloring page about ${t}, drawn in a ${s.name} style. Work like an experienced coloring book illustrator.`,
         '',
-        'THE PROJECT',
-        `A coloring page themed around ${t}. ${themeNote}`,
+        'THE THEME',
+        themeNote,
         '',
         ...artDirection(s),
         '',
@@ -128,10 +126,10 @@
       ].join('\n');
     }
     return [
-      `You are an experienced coloring book illustrator and art director. Together we're creating a complete ${n}-page coloring book, and I'd like you to guide it from plan to finished pages.`,
+      `Create a ${n}-page coloring book about ${t}, drawn in a ${s.name} style. Work like an experienced coloring book illustrator and art director: plan the collection first, then create the pages one at a time.`,
       '',
-      'THE PROJECT',
-      `A ${n}-page coloring book themed around ${t}. ${themeNote}`,
+      'THE THEME',
+      themeNote,
       '',
       ...artDirection(s),
       '',
