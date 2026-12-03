@@ -194,6 +194,7 @@
   function build(keepPage) {
     mode = wantMode();
     desk.dataset.mode = mode;
+    root.classList.toggle('reader', opened && mode === 'single');
     layout();
     book.innerHTML = '';
     leaves = [];
@@ -229,6 +230,7 @@
       leaf.style.zIndex = flipped ? k + 1 : leaves.length - k;
       const near = k >= f - 2 && k <= f + 1;
       leaf.classList.toggle('far', !near);
+      leaf.classList.toggle('current', k === f);
       const visible = k === f || (mode === 'spread' && k === f - 1);
       leaf.inert = !visible;
       leaf.setAttribute('aria-hidden', String(!visible));
@@ -250,6 +252,7 @@
     target = Math.max(0, Math.min(target, maxF));
     if (busy || target === f || !leaves.length) return;
     const dir = target > f ? 1 : -1;
+    if (root.classList.contains('reader')) { readerTurn(target, dir); return; }
     // Long jumps: skip ahead instantly, then riffle the last few pages.
     if (Math.abs(target - f) > 5) {
       f = target - dir * 4;
@@ -282,6 +285,18 @@
     };
     update();
     step();
+  }
+  // Phone reader: swap pages with a short slide and go back to the top of the new page.
+  function readerTurn(target, dir) {
+    leaves.forEach((l) => l.classList.remove('enter-next', 'enter-prev'));
+    f = target;
+    placeAll();
+    update();
+    const leaf = leaves[f];
+    void leaf.offsetWidth;
+    leaf.classList.add(dir > 0 ? 'enter-next' : 'enter-prev');
+    window.scrollTo(0, 0);
+    afterTurn();
   }
   const next = () => turnTo(f + 1);
   const prev = () => turnTo(f - 1);

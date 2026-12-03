@@ -373,3 +373,56 @@ button { font: inherit; color: inherit; }
   .tilt, .book, .leaf, .gate, .topbar { transition: none !important; }
   .leaf.turning .face::after { animation: none; }
 }
+
+/* ---------------- phone reader ----------------
+ * On narrow screens the open magazine becomes a normal scrolling page:
+ * mobile browsers don't scroll reliably inside 3D-transformed page layers. */
+html.reader, html.reader body { height: auto; overflow: visible; }
+html.reader body { overflow-x: hidden; }
+html.reader .desk { position: relative; inset: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+html.reader .topbar {
+  position: sticky; top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: 8px;
+  background: rgba(38, 24, 14, .9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+html.reader .stage {
+  position: static; display: block; perspective: none;
+  padding: 12px 8px calc(84px + env(safe-area-inset-bottom, 0px));
+}
+html.reader .tilt { transform: none; }
+html.reader .book { isolation: isolate; height: auto; margin: 0 auto; perspective: none; transform: none; transition: none; }
+html.reader .book::before { transform: none; }
+html.reader .leaf {
+  position: relative; display: none; height: auto; transform: none; transform-style: flat;
+  transition: none; visibility: visible;
+}
+html.reader .leaf.current { display: block; }
+html.reader .face { backface-visibility: visible; -webkit-backface-visibility: visible; }
+html.reader .face.front { position: relative; inset: auto; min-height: var(--ph); overflow: visible; }
+html.reader .face.back { display: none; }
+html.reader .page-inner {
+  position: relative; inset: auto; overflow: visible;
+  padding: 26px 22px 64px; font-size: 16px;
+}
+html.reader .page-inner h2 { font-size: 1.75em; }
+html.reader .page-inner .display { font-size: 2.1em; }
+html.reader .face[data-page="0"] { min-height: 0; height: calc(var(--pw) / .773); overflow: hidden; }
+html.reader .face[data-page="0"] .page-inner { position: absolute; inset: 0; padding: 0; }
+html.reader .face:has(.p-back) .page-inner { min-height: var(--ph); display: flex; }
+html.reader .face:has(.p-back) .back-inner { flex: 1; }
+html.reader .leaf.enter-next .face.front { animation: page-in-next .42s cubic-bezier(.2, .7, .2, 1); }
+html.reader .leaf.enter-prev .face.front { animation: page-in-prev .42s cubic-bezier(.2, .7, .2, 1); }
+@keyframes page-in-next { from { opacity: 0; transform: translateX(46px) rotate(.6deg); } }
+@keyframes page-in-prev { from { opacity: 0; transform: translateX(-46px) rotate(-.6deg); } }
+html.reader .controls {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; width: auto; max-width: none; margin: 0;
+  padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  background: rgba(38, 24, 14, .92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, .25);
+}
+html.reader .turn { box-shadow: none; }
+html.reader .resume { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 64px); width: max-content; max-width: calc(100vw - 24px); white-space: normal; }
+.genie-sheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (prefers-reduced-motion: reduce) {
+  html.reader .leaf .face.front { animation: none !important; }
+}
