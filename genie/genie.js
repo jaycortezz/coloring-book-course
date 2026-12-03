@@ -44,7 +44,7 @@
 
   // The fixed part of every image prompt, in the course's format.
   const tail = (s, avoid) =>
-    `Coloring book page, portrait orientation, ${s.tags}, pure black and white, no shading or gray, white background, no text or border. ${ORIGINAL}` +
+    `Coloring book page, portrait orientation, ${s.tags}, pure black and white, no shading, gray, or solid black fills, white background, no text or border, with every object fully inside the page. ${ORIGINAL}` +
     (avoid ? ` Do not include ${avoid}.` : '');
 
   const sentence = (x) => { x = x.replace(/[.\s]+$/, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
