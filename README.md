@@ -44,10 +44,10 @@ To preview, open `index.html` in a browser after building.
 
 ### Pages
 
-Each page is a `<section class="page" data-id="…" data-title="…" data-module="…">` in `content/pages.html`, in reading order. On desktop, pages show as two-page spreads (odd pages on the left). Useful building blocks:
+Each page is a `<section class="page" data-id="…" data-title="…" data-module="…">` in `content/pages.html`, in reading order. On desktop, pages show as two-page spreads (odd pages on the left, so module openers go on odd pages) and never scroll: a page that runs long shrinks its text slightly, so keep pages short or split them in two. On phones, pages scroll like a normal web page. Useful building blocks:
 
 - `<a data-goto="m3">`: jump to the page with that `data-id`.
-- `<button data-genie>`: open the Prompt Genie.
+- `<button data-genie>`: open the Prompt Genie. The Genie is introduced at Module 2, Lesson 2 (`data-id="m2-l2"`); its top-bar button stays hidden until a student reaches that page.
 - `<div class="prompt-box"><pre>…</pre></div>`: a dark prompt card with a **Copy prompt** button.
 - `<input type="checkbox" data-check="unique-key">`: a checkbox that the browser remembers.
 

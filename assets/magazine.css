@@ -426,3 +426,41 @@ html.reader .resume { position: fixed; top: calc(env(safe-area-inset-top, 0px) +
 @media (prefers-reduced-motion: reduce) {
   html.reader .leaf .face.front { animation: none !important; }
 }
+
+/* ---------------- desktop: pages fit without scrolling ---------------- */
+.desk[data-mode="spread"] .page-inner {
+  overflow: hidden;
+  --pt: calc(var(--pw) * .075);
+  font-size: calc(clamp(12px, var(--ph) * .0215, 19px) * var(--fit, 1));
+}
+.desk[data-mode="spread"] .page-inner.scrolls { overflow-y: auto; }
+.desk[data-mode="spread"] .book.closed-end { transform: translateX(calc(var(--pw) * .5)); }
+.desk[data-mode="spread"] .book.closed-end::before { right: 50%; }
+
+/* the Genie button appears in the top bar once the student reaches Module 2, Lesson 2 */
+.desk.genie-locked .genie-btn { display: none; }
+
+/* page-count table */
+.counts { width: 100%; border-collapse: collapse; margin: .9em 0 .4em; font-size: .95em; }
+.counts th { font: 700 .72em/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 .6em .5em 0; }
+.counts td { padding: .5em .6em .5em 0; border-top: 1px solid var(--line, #e6dccb); }
+.counts td:first-child { font-weight: 600; }
+.counts td:last-child, .counts th:last-child { color: var(--mc); font-weight: 700; text-align: right; padding-right: 0; }
+.counts th:last-child { color: var(--muted); }
+
+/* Meet the Prompt Genie card (Module 2, Lesson 2) */
+.genie-intro { background: linear-gradient(135deg, #fff0e8, #f2ecff); border: 1.5px solid #f2c7b4; border-radius: 14px; padding: 1em 1.15em 1.1em; margin: 1.1em 0 .9em; }
+.genie-intro > b { display: block; font: 800 1.25em/1.2 var(--serif); margin-bottom: .35em; }
+.genie-intro p { margin: 0 0 .6em; }
+.genie-intro ol { margin: 0 0 .9em; padding-left: 1.3em; }
+.genie-intro li { margin: .25em 0; }
+
+/* compact module openers on desktop so the video and lesson list fit on one page */
+.desk[data-mode="spread"] .p-opener .opener-band { padding-top: 1.1em; padding-bottom: .9em; margin-bottom: 1em; }
+.desk[data-mode="spread"] .opener-num { font-size: 4.2em; }
+.desk[data-mode="spread"] .opener-title { font-size: 1.95em !important; }
+.desk[data-mode="spread"] .opener-dek { margin-bottom: .2em; }
+.desk[data-mode="spread"] .p-opener .video { margin: .7em 0 .45em; }
+.desk[data-mode="spread"] .p-opener h3.mini { margin-top: .9em; }
+.desk[data-mode="spread"] .toc-mini { columns: 2; column-gap: 1.6em; margin-bottom: 0; }
+.desk[data-mode="spread"] .toc-mini li { break-inside: avoid; }

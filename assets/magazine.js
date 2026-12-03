@@ -15,7 +15,7 @@
   const prevBtn = $('#prev'), nextBtn = $('#next'), indicator = $('#indicator');
   const resume = $('#resume');
 
-  const KEY_STORE = 'aicbb.key.v1', PAGE_STORE = 'aicbb.page.v1', CHECK_STORE = 'aicbb.checks.v1';
+  const KEY_STORE = 'aicbb.key.v1', PAGE_STORE = 'aicbb.page.v1', CHECK_STORE = 'aicbb.checks.v1', GENIE_STORE = 'aicbb.genie.v1';
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
@@ -207,9 +207,11 @@
       book.append(leaf);
       leaves.push(leaf);
     }
-    maxF = n - 1;
+    // In spreads, an even page total puts the back cover on the back of the last leaf: allow turning it.
+    maxF = mode === 'spread' && pages.length % 2 === 0 ? n : n - 1;
     f = pageToF(keepPage || 0);
     hydrate(book);
+    fitSoon();
     book.classList.add('instant');
     placeAll();
     void book.offsetWidth;
@@ -236,11 +238,13 @@
       leaf.setAttribute('aria-hidden', String(!visible));
     });
     book.classList.toggle('closed', mode === 'spread' && f === 0);
+    book.classList.toggle('closed-end', mode === 'spread' && f === leaves.length);
   }
 
   function update() {
     const total = pages.length - 1;
     if (f === 0) indicator.textContent = 'Cover';
+    else if (mode === 'spread' && 2 * f - 1 >= total) indicator.textContent = 'Back cover';
     else if (mode === 'spread') indicator.textContent = `Pages ${2 * f - 1}–${Math.min(2 * f, total)} of ${total}`;
     else indicator.textContent = `Page ${f} of ${total}`;
     prevBtn.disabled = f === 0;
@@ -271,6 +275,7 @@
     const step = () => {
       const k = dir > 0 ? f : f - 1;
       const leaf = leaves[k];
+      if (!leaf) { busy = false; placeAll(); update(); return; }
       leaf.inert = false;
       leaf.setAttribute('aria-hidden', 'false');
       leaf.classList.add('turning');
@@ -278,6 +283,7 @@
       f += dir;
       leaf.classList.toggle('flipped', dir > 0);
       book.classList.toggle('closed', mode === 'spread' && f === 0);
+      book.classList.toggle('closed-end', mode === 'spread' && f === leaves.length);
       setTimeout(() => leaf.classList.remove('turning'), ms);
       i += 1;
       if (i < steps) setTimeout(step, many ? 90 : ms);
@@ -303,6 +309,7 @@
 
   function afterTurn() {
     const p = currentPage();
+    unlockGenieAt(p);
     store.set(PAGE_STORE, String(p));
     try { history.replaceState(null, '', p > 0 ? '#page-' + p : location.pathname + location.search); } catch (e) { /* ignore */ }
     resume.hidden = true;
@@ -340,9 +347,8 @@
     });
   }
   function updateProgress() {
-    const checklist = pages.find((p) => p.id === 'checklist');
-    if (!checklist) return;
-    const keys = $$('input[data-check]', checklist.node).map((i) => i.dataset.check);
+    const keys = pages.flatMap((p) => $$('input[data-check^="c-"]', p.node).map((i) => i.dataset.check));
+    if (!keys.length) return;
     const checks = getChecks();
     const done = keys.filter((k) => checks[k]).length;
     $$('[data-progress]', book).forEach((el) => { el.textContent = `${done} of ${keys.length} done${done === keys.length ? ' 🎉' : ''}`; });
@@ -363,7 +369,38 @@
     setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 2200);
   }
 
-  /* ---------------- Prompt Genie ---------------- */
+  /* ---------------- Prompt Genie ----------------
+   * The Genie stays out of sight until the student reaches Module 2, Lesson 2 (data-id "m2-l2"),
+   * so it's met at the point in the course where it's meant to be used. */
+  const genieUnlocked = () => store.get(GENIE_STORE) === '1';
+  function syncGenieButton() { desk.classList.toggle('genie-locked', !genieUnlocked()); }
+  function unlockGenieAt(p) {
+    if (genieUnlocked()) return;
+    const at = indexOf('m2-l2');
+    const lastShown = mode === 'spread' ? Math.min(p + 1, pages.length - 1) : p;
+    if (at >= 0 && lastShown >= at) { store.set(GENIE_STORE, '1'); syncGenieButton(); }
+  }
+  syncGenieButton();
+
+  /* ---------------- fit pages on desktop ----------------
+   * Spreads never scroll: if a page's content is taller than the page, shrink its text a little
+   * (down to 82%). Only a page that still doesn't fit falls back to scrolling. */
+  function fitPages() {
+    $$('.page-inner', book).forEach((el) => {
+      el.style.setProperty('--fit', 1);
+      el.classList.toggle('scrolls', false);
+      if (mode !== 'spread' || el.classList.contains('p-cover')) return;
+      let fit = 1;
+      while (el.scrollHeight > el.clientHeight + 1 && fit > 0.82) {
+        fit = Math.round((fit - 0.03) * 100) / 100;
+        el.style.setProperty('--fit', fit);
+      }
+      el.classList.toggle('scrolls', el.scrollHeight > el.clientHeight + 1);
+    });
+  }
+  let fitTimer = 0;
+  const fitSoon = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitPages, 60); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
   let genieMounted = false;
   const genieOverlay = $('#genie');
   function openGenie() {
@@ -432,7 +469,7 @@
     resizeTimer = setTimeout(() => {
       if (busy) return;
       if (wantMode() !== mode) build(currentPage());
-      else layout();
+      else { layout(); fitSoon(); }
     }, 120);
   });
 
