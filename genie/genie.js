@@ -1,53 +1,26 @@
 /*
- * Prompt Genie: turns a few answers into a ready-to-paste ChatGPT prompt (a test page or the whole book).
- * To change the art styles or the prompt wording, edit STYLES, testPrompt() and bookPrompt() below.
+ * Prompt Genie: turns a few answers into ready-to-paste ChatGPT image prompts (a test page or the whole book).
+ * To change the art styles or the prompt wording, edit STYLES, tail(), testPrompt() and bookPrompt() below.
  */
 (function () {
   // The five art styles in the dropdown.
-  //   desc:   what the student sees under the dropdown
-  //   art:    the art direction ChatGPT gets (written like a creative brief)
-  //   lines:  the line-work instruction
-  //   layout: the composition note specific to this style
+  //   desc: what the student sees under the dropdown
+  //   tags: the style words added to every image prompt
   const STYLES = [
-    {
-      name: 'Bold & Easy',
-      desc: 'Thick outlines, big simple shapes, little detail. Relaxing and great for all ages.',
-      art: 'Clean, confident, chunky line work in the spirit of modern bold-and-easy coloring books. Objects are simplified to their most recognizable silhouettes, shapes are large and friendly, and the page feels calm and uncluttered. It should be relaxing to color with markers and easy for any age or skill level.',
-      lines: 'Very thick, uniform outlines, like a broad marker, with no thin, sketchy, or broken strokes.',
-      layout: 'Keep the number of elements low and every colorable area generous. Nothing smaller than a fingertip.',
-    },
-    {
-      name: 'Cute & Cozy',
-      desc: 'Chubby, rounded characters with happy faces in cozy little settings.',
-      art: 'Charming, kawaii-inspired illustration: soft rounded forms, chubby proportions, and small happy faces where they fit (even on objects). The scenes feel warm, cozy, and heartwarming, like a sticker-book world you want to step into.',
-      lines: 'Smooth, medium-thick outlines with rounded corners and no harsh angles.',
-      layout: 'Center an adorable main subject and surround it with a few small cozy accents (little props, plants, hearts, or stars), leaving plenty of room to color.',
-    },
-    {
-      name: 'Mandala & Patterns',
-      desc: 'Detailed, repeating patterns and decorative designs. Popular with adults.',
-      art: "Ornamental, meditative design. The theme's subjects are built into symmetrical or radiating compositions and filled with intricate repeating motifs such as florals, paisleys, geometric bands, and scallops. Rich and absorbing for adult colorers who love detail.",
-      lines: 'Fine to medium crisp lines, perfectly even, with precise and consistent repetition.',
-      layout: 'Organize the design around a strong center or clear symmetry. Let the pattern density build toward the focal point, with many small, fully enclosed areas to color.',
-    },
-    {
-      name: 'Detailed Scenes',
-      desc: 'Full, intricate scenes with lots to discover. Best for experienced colorers.',
-      art: 'Immersive, richly detailed illustration: full-page scenes with real depth, layered foreground, middle ground, and background, and plenty of objects, textures, and little story details to discover, all drawn in line. Made for experienced colorers who want hours of absorption.',
-      lines: 'Fine, clean lines, with a slightly heavier outline on the main subjects so the page stays readable.',
-      layout: 'Use the full page with a clear sense of depth. Vary the size of the colorable areas from large to small so the eye can rest.',
-    },
-    {
-      name: 'Cartoon & Whimsical',
-      desc: 'Playful, expressive cartoon drawings with a fun storybook feel.',
-      art: 'Playful storybook cartoon illustration: expressive, slightly exaggerated shapes, lively poses, and a sense of humor and movement. Fun and imaginative, like a page torn from a favorite picture book.',
-      lines: 'Medium, confident outlines with lively, slightly varied weight.',
-      layout: 'Give the scene energy: a dynamic main subject, a hint of a story, and medium-sized areas that are fun to color.',
-    },
+    { name: 'Bold & Easy', desc: 'Thick outlines, big simple shapes, little detail. Relaxing and great for all ages.',
+      tags: 'thick bold black outlines, large simple shapes, minimal detail' },
+    { name: 'Cute & Cozy', desc: 'Chubby, rounded characters with happy faces in cozy little settings.',
+      tags: 'smooth rounded black outlines, cute kawaii style, chubby characters with happy faces' },
+    { name: 'Mandala & Patterns', desc: 'Detailed, repeating patterns and decorative designs. Popular with adults.',
+      tags: 'fine crisp black lines, symmetrical design filled with intricate repeating patterns' },
+    { name: 'Detailed Scenes', desc: 'Full, intricate scenes with lots to discover. Best for experienced colorers.',
+      tags: 'fine clean black lines, highly detailed full-page scene with foreground and background detail' },
+    { name: 'Cartoon & Whimsical', desc: 'Playful, expressive cartoon drawings with a fun storybook feel.',
+      tags: 'medium black outlines, playful whimsical cartoon style, expressive exaggerated shapes' },
   ];
 
   const $ = (id) => document.getElementById(id);
-  const theme = $('theme'), count = $('count'), style = $('style'), scene = $('scene');
+  const theme = $('theme'), count = $('count'), style = $('style'), scene = $('scene'), avoid = $('avoid');
   const out = $('prompt'), copyBtn = $('copy'), status = $('status');
   const modeInputs = [...document.querySelectorAll('input[name="mode"]')];
   const mode = () => (modeInputs.find((r) => r.checked) || modeInputs[0]).value;
@@ -61,98 +34,35 @@
     if (saved.theme) theme.value = saved.theme;
     if (saved.count) count.value = saved.count;
     if (saved.scene) scene.value = saved.scene;
+    if (saved.avoid) avoid.value = saved.avoid;
     if (saved.style in STYLES) style.value = saved.style;
     if (saved.mode) modeInputs.forEach((r) => (r.checked = r.value === saved.mode));
   } catch (e) { /* storage unavailable */ }
 
-  // Shared sections of the brief.
-  const artDirection = (s) => [`ART DIRECTION: ${s.name.toUpperCase()}`, s.art, `Line work: ${s.lines}`];
-  const composition = (s) => [
-    'COMPOSITION',
-    '- One clear focal point, so the eye knows exactly where to start.',
-    '- Fill the page with confidence: balanced shapes, breathing room near the edges, and nothing important cropped.',
-    `- ${s.layout}`,
-    '- Background details should set the scene and support the subject, never crowd it.',
-  ];
-  const printRules = [
-    'PRINT-READY LINE ART',
-    '- Pure black line art on a clean white background, composed for an 8.5 × 11 inch portrait page.',
-    '- Every shape fully closed, so it can be colored cleanly.',
-    '- No shading, hatching, gray tones, color, or filled black areas. Suggest texture with line only.',
-    '- No text, borders, frames, signatures, or watermarks.',
-    "- Entirely original: no copyrighted characters, logos, brands, or imitation of a specific artist's work.",
-  ];
-  const themeNote = 'Lean into what makes this theme instantly recognizable: its signature objects, shapes, patterns, textures, and atmosphere. Every page should feel unmistakably on-theme.';
+  // The fixed part of every image prompt, in the course's format.
+  const tail = (s, avoid) =>
+    `Coloring book page, portrait orientation, ${s.tags}, pure black and white, no shading or gray, white background, no text or border.` +
+    (avoid ? ` Do not include ${avoid}.` : '');
 
-  function testPrompt(t, s, sc) {
-    return [
-      `Create one test coloring page for a coloring book about ${t}, drawn in a ${s.name} style${sc ? `, showing ${sc}` : ''}. Work like an experienced coloring book illustrator. I want to check the art direction on this single page before making the full book.`,
-      '',
-      'THE THEME',
-      themeNote,
-      sc
-        ? "Interpret the scene with care and give it the theme's most characteristic details."
-        : 'Choose a scene that captures the heart of this theme: a strong, representative example of what the whole book will feel like.',
-      '',
-      ...artDirection(s),
-      '',
-      ...composition(s),
-      '',
-      ...printRules,
-      '',
-      'AFTER THE IMAGE',
-      "Stop. Don't create anything else. Then give me a few short bullet points:",
-      '1. How you interpreted the art direction.',
-      '2. Anything you would adjust to make the page even better for coloring.',
-      'Then wait for my feedback.',
-    ].join('\n');
+  const sentence = (x) => { x = x.replace(/[.\s]+$/, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+
+  function testPrompt(t, s, sc, avoid) {
+    const scene = sc ? `${sentence(sc)}, ${t} theme` : `A scene of ${t}, filled with the theme's most recognizable objects`;
+    return `${scene}. ${tail(s, avoid)}`;
   }
 
-  function bookPrompt(t, n, s) {
-    if (n === 1) {
-      return [
-        `Create a coloring page about ${t}, drawn in a ${s.name} style. Work like an experienced coloring book illustrator.`,
-        '',
-        'THE THEME',
-        themeNote,
-        '',
-        ...artDirection(s),
-        '',
-        ...composition(s),
-        '',
-        ...printRules,
-        '',
-        'Create the page now, then stop. If I give feedback, revise the page and stop again.',
-      ].join('\n');
-    }
+  function bookPrompt(t, n, s, avoid) {
+    if (n === 1) return testPrompt(t, s, '', avoid);
     return [
-      `Create a ${n}-page coloring book about ${t}, drawn in a ${s.name} style. Work like an experienced coloring book illustrator and art director: plan the collection first, then create the pages one at a time.`,
+      `Create a ${n}-page coloring book about ${t} in a ${s.name} style.`,
       '',
-      'THE THEME',
-      themeNote,
+      `First, write ${n} numbered image prompts, one for each page. Make every scene different, with a clear main subject and 3 to 5 specific objects that fit the theme. Keep everything original, with no brand names or characters. Write each prompt in exactly this format:`,
       '',
-      ...artDirection(s),
+      `[Scene description]. ${tail(s, avoid)}`,
       '',
-      ...composition(s),
+      "Don't create any images yet. Wait for me to approve the list.",
       '',
-      ...printRules,
-      '',
-      'CONSISTENCY',
-      '- Every page should look like it came from the same illustrator on the same day: the same line weight, level of detail, and way of drawing recurring things.',
-      '- If we tested a page earlier in this chat and I approved it, treat it as the style reference for the whole book.',
-      '',
-      'STEP 1: PLAN THE BOOK (no images yet)',
-      `Plan ${n} page ideas that make a varied, well-paced collection:`,
-      '- Mix wide scenes, close-up subjects, and single-object or pattern-focused pages.',
-      '- Explore different settings, moments, and corners of the theme.',
-      '- No two pages should share the same main subject and composition.',
-      `- Group the pages into 3–5 sections and number them 1–${n}, each with a short title and a one-line description.`,
-      'Finish with a 3-line style guide you will follow for every page, then wait for me to approve the plan or ask for changes.',
-      '',
-      'STEP 2: CREATE THE PAGES (after I approve)',
-      '- Create page 1 only, then stop.',
-      '- Only create the next page when I reply "next". If I give feedback instead, revise that page and stop again.',
-      `- Never skip, combine, or batch pages. In your reply (never on the image), label each one "Page X of ${n}: [title]".`,
+      'After I approve, create page 1 only, then stop. Only create the next page when I reply "next". If I give feedback instead, fix that page and stop again.',
     ].join('\n');
   }
 
@@ -165,7 +75,7 @@
     const t = theme.value.trim();
     const n = Math.min(Math.max(parseInt(count.value, 10) || 0, 0), 200);
     try {
-      localStorage.setItem(KEY, JSON.stringify({ mode: m, theme: theme.value, count: count.value, scene: scene.value, style: style.value }));
+      localStorage.setItem(KEY, JSON.stringify({ mode: m, theme: theme.value, count: count.value, scene: scene.value, avoid: avoid.value, style: style.value }));
     } catch (e) { /* ignore */ }
 
     let msg = '';
@@ -178,7 +88,8 @@
       copyBtn.disabled = true;
       return;
     }
-    current = m === 'test' ? testPrompt(t, s, scene.value.trim()) : bookPrompt(t, n, s);
+    const av = avoid.value.trim().replace(/[.\s]+$/, '');
+    current = m === 'test' ? testPrompt(t, s, scene.value.trim(), av) : bookPrompt(t, n, s, av);
     out.classList.remove('is-empty');
     out.textContent = current;
     copyBtn.disabled = false;
@@ -206,7 +117,7 @@
     }
   }
 
-  [theme, count, style, scene, ...modeInputs].forEach((el) => el.addEventListener('input', update));
+  [theme, count, style, scene, avoid, ...modeInputs].forEach((el) => el.addEventListener('input', update));
   [style, ...modeInputs].forEach((el) => el.addEventListener('change', update));
   $('genie').addEventListener('submit', (e) => e.preventDefault());
   copyBtn.addEventListener('click', copy);
