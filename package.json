@@ -1,0 +1,14 @@
+{
+  "name": "coloring-book-course",
+  "private": true,
+  "description": "Build tools for The AI Coloring Book Blueprint course site.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "unpack": "node tools/unpack.mjs",
+    "worksheets": "node tools/worksheets.mjs"
+  },
+  "devDependencies": {
+    "pdf-lib": "1.17.1"
+  }
+}

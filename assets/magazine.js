@@ -339,6 +339,13 @@
       b.textContent = 'Copy prompt';
       box.append(b);
     });
+    $$('.img-ph', scope).forEach((ph) => {
+      const src = (ph.dataset.src || '').trim();
+      ph.classList.toggle('has-img', !!src);
+      ph.innerHTML = src
+        ? `<img src="${escAttr(src)}" alt="${escAttr(ph.dataset.alt || '')}" loading="lazy">`
+        : '<span class="ph-icon" aria-hidden="true">🖼️</span><span>Example image<br>coming soon</span>';
+    });
     $$('.video', scope).forEach((v) => {
       const src = (v.dataset.src || '').trim();
       v.innerHTML = src
@@ -426,12 +433,29 @@
   $('#genie-close').addEventListener('click', closeGenie);
   genieOverlay.addEventListener('click', (e) => { if (e.target === genieOverlay) closeGenie(); });
 
+  /* ---------------- downloads ---------------- */
+  function download(name, btn) {
+    const b64 = content && content.files && content.files[name];
+    if (!b64) { btn.textContent = 'Not available yet'; return; }
+    const bytes = b64d(b64);
+    const type = /\.pdf$/i.test(name) ? 'application/pdf' : 'application/octet-stream';
+    const url = URL.createObjectURL(new Blob([bytes], { type }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    const label = btn.textContent;
+    btn.textContent = '✓ Downloaded';
+    setTimeout(() => { btn.textContent = label; }, 2500);
+  }
+
   /* ---------------- events ---------------- */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-goto], [data-genie], .copy-btn, .corner');
+    const t = e.target.closest('[data-goto], [data-genie], [data-download], .copy-btn, .corner');
     if (!t || !opened) return;
     if (t.matches('[data-goto]')) { e.preventDefault(); goto(t.dataset.goto); }
     else if (t.matches('[data-genie]')) openGenie();
+    else if (t.matches('[data-download]')) download(t.dataset.download, t);
     else if (t.matches('.copy-btn')) copyText(t.parentElement.querySelector('pre').textContent, t);
     else if (t.matches('.corner.next')) next();
     else if (t.matches('.corner.prev')) prev();

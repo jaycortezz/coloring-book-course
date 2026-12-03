@@ -23,7 +23,10 @@ The editable source lives in `content/`, which is **git-ignored and never commit
 | `assets/payload.js` | Encrypted course content (generated, don't edit) |
 | `content/pages.html` | Every magazine page *(local only)* |
 | `content/genie/` | Prompt Genie: `genie.js` (styles and prompt wording), `genie.css`, `index.html` *(local only)* |
-| `tools/build.mjs` | Encrypts `content/` into `assets/payload.js` |
+| `content/worksheets/` | Worksheet designs (HTML) *(local only)* |
+| `content/downloads/` | Fillable PDFs students download, made from the worksheets *(local only)* |
+| `tools/build.mjs` | Encrypts `content/` (pages, Genie, downloads) into `assets/payload.js` |
+| `tools/worksheets.mjs` | Turns `content/worksheets/*.html` into fillable PDFs in `content/downloads/` |
 | `tools/unpack.mjs` | Decrypts `assets/payload.js` back into `content/` |
 
 ## Editing the course
@@ -50,6 +53,22 @@ Each page is a `<section class="page" data-id="…" data-title="…" data-module
 - `<button data-genie>`: open the Prompt Genie. The Genie is introduced at Module 2, Lesson 2 (`data-id="m2-l2"`); its top-bar button stays hidden until a student reaches that page.
 - `<div class="prompt-box"><pre>…</pre></div>`: a dark prompt card with a **Copy prompt** button.
 - `<input type="checkbox" data-check="unique-key">`: a checkbox that the browser remembers.
+
+### Worksheets (downloads)
+
+Worksheets are designed as HTML in `content/worksheets/` and turned into fillable PDFs:
+
+```sh
+npm install                      # once (pdf-lib)
+node tools/worksheets.mjs        # content/worksheets/*.html → content/downloads/*.pdf
+COURSE_PASSWORD='the password' node tools/build.mjs
+```
+
+In the HTML, every `data-field="name"` becomes a fillable text box (add `data-multiline` for a big box) and every `data-box="name"` becomes a checkbox. Link a download from a page with `<button data-download="niche-worksheet.pdf">`. Downloads are packed inside the encrypted payload, so only students can get them.
+
+### Style gallery images
+
+The style gallery (Module 1, Lesson 2) has image placeholders: `<div class="img-ph" data-src="" data-alt="…">`. Put the image in `assets/styles/` (for example `assets/styles/bold-easy.jpg`) and set `data-src="assets/styles/bold-easy.jpg"`, then rebuild. Images in `assets/` are public, which is fine for example art. Landscape or square images work best: they're shown at a 6:5 crop.
 
 ### Adding videos
 

@@ -32,6 +32,14 @@ try {
 const out = (p) => new URL(p, ROOT);
 await mkdir(out('content/genie/'), { recursive: true });
 await writeFile(out('content/pages.html'), content.pages);
+if (content.files && Object.keys(content.files).length) {
+  await mkdir(out('content/downloads/'), { recursive: true });
+  for (const [name, b64] of Object.entries(content.files)) await writeFile(out('content/downloads/' + name), Buffer.from(b64, 'base64'));
+}
+if (content.worksheets && Object.keys(content.worksheets).length) {
+  await mkdir(out('content/worksheets/'), { recursive: true });
+  for (const [name, html] of Object.entries(content.worksheets)) await writeFile(out('content/worksheets/' + name), html);
+}
 await writeFile(out('content/genie/genie.css'), content.genie.css);
 await writeFile(out('content/genie/genie.js'), content.genie.js);
 await writeFile(out('content/genie/index.html'), `<!doctype html>
@@ -53,4 +61,4 @@ ${content.genie.body}
 </body>
 </html>
 `);
-console.log('Restored content/pages.html and content/genie/');
+console.log('Restored content/pages.html, content/genie/, content/worksheets/ and content/downloads/');

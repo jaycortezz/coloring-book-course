@@ -2,11 +2,12 @@
 //
 //   COURSE_PASSWORD='your password' node tools/build.mjs
 //
-// Reads (never committed):  content/pages.html, content/genie/{index.html,genie.css,genie.js}
+// Reads (never committed):  content/pages.html, content/genie/{index.html,genie.css,genie.js},
+//                           content/downloads/* (worksheets students can download; see tools/worksheets.mjs)
 // Writes (committed):       assets/payload.js  (AES-256-GCM, key from PBKDF2-SHA256)
 //
 // Lost the content/ folder? Rebuild it from the payload with tools/unpack.mjs.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { webcrypto as crypto } from 'node:crypto';
 
 const ROOT = new URL('..', import.meta.url);
@@ -21,8 +22,22 @@ const read = (p) => readFile(new URL(p, ROOT), 'utf8');
 const genieHtml = await read('content/genie/index.html');
 const body = genieHtml.match(/<body>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S]*?<\/script>\s*/g, '').trim();
 
+// Downloads travel inside the encrypted payload, so only students can get them.
+const files = {};
+try {
+  for (const name of await readdir(new URL('content/downloads/', ROOT))) {
+    files[name] = (await readFile(new URL('content/downloads/' + name, ROOT))).toString('base64');
+  }
+} catch (e) { /* no downloads yet */ }
+const worksheets = {};
+try {
+  for (const name of await readdir(new URL('content/worksheets/', ROOT))) worksheets[name] = await read('content/worksheets/' + name);
+} catch (e) { /* none */ }
+
 const content = {
   v: 1,
+  files,
+  worksheets,
   pages: await read('content/pages.html'),
   genie: { body, css: await read('content/genie/genie.css'), js: await read('content/genie/genie.js') },
 };
@@ -43,4 +58,4 @@ await writeFile(
   new URL('assets/payload.js', ROOT),
   '/* Encrypted course content. Built by tools/build.mjs. Do not edit by hand. */\nwindow.MAGAZINE_PAYLOAD = ' + JSON.stringify(payload) + ';\n'
 );
-console.log(`Encrypted ${content.pages.length + body.length} chars of content into assets/payload.js`);
+console.log(`Encrypted ${content.pages.length + body.length} chars of content and ${Object.keys(files).length} download(s) into assets/payload.js`);
